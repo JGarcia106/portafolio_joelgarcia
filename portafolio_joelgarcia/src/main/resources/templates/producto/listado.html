@@ -1,0 +1,17 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/plantilla :: head}"></head>
+
+    <body>
+        <header th:replace="~{general/plantilla :: header}"></header>
+
+        <section th:replace="~{producto/fragmentos :: agregar}"></section>
+
+        <section th:replace="~{producto/fragmentos :: listado}"></section>
+
+        <section th:replace="~{producto/fragmentos :: confirmarEliminar}"></section>
+
+        <footer th:replace="~{general/plantilla :: footer}"></footer>
+    </body>
+</html>
