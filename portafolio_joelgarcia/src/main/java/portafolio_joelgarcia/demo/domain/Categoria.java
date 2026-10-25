@@ -2,7 +2,10 @@ package portafolio_joelgarcia.demo.domain;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.util.List;
 import lombok.Data;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
 
 @Data
 @Entity
@@ -21,4 +24,9 @@ public class Categoria implements Serializable {
     private String rutaImagen;
 
     private boolean activo;
+
+    @OneToMany(mappedBy = "categoria")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Producto> productos;
 }
