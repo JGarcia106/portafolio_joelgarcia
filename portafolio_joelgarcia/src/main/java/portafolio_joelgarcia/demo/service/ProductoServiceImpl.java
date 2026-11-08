@@ -1,7 +1,7 @@
-
 package portafolio_joelgarcia.demo.service;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -90,5 +90,30 @@ public class ProductoServiceImpl implements ProductoService {
         }
 
         productoRepository.deleteById(idProducto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Producto> consultaDerivada(
+            BigDecimal precioInf, BigDecimal precioSup) {
+
+        return productoRepository.findByPrecioBetweenOrderByPrecioAsc(
+                precioInf, precioSup);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Producto> consultaJPQL(
+            BigDecimal precioInf, BigDecimal precioSup) {
+
+        return productoRepository.consultaJPQL(precioInf, precioSup);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Producto> consultaSQL(
+            BigDecimal precioInf, BigDecimal precioSup) {
+
+        return productoRepository.consultaSQL(precioInf, precioSup);
     }
 }

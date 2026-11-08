@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/plantilla :: head}"/>
+
+    <body>
+
+        <header th:replace="~{general/plantilla :: header}"/>
+
+        <main class="container py-4">
+
+            <h2 class="text-center mb-4">
+                Consultas de productos por precio
+            </h2>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <form th:action="@{/consultas/derivada}"
+                          method="POST">
+
+                        <h5>Consulta derivada</h5>
+
+                        <div class="row">
+
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">
+                                    Precio inferior
+                                </label>
+
+                                <input type="number"
+                                       step="0.01"
+                                       name="precioInf"
+                                       class="form-control"
+                                       th:value="${precioInf}"
+                                       required/>
+                            </div>
+
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">
+                                    Precio superior
+                                </label>
+
+                                <input type="number"
+                                       step="0.01"
+                                       name="precioSup"
+                                       class="form-control"
+                                       th:value="${precioSup}"
+                                       required/>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end mb-3">
+                                <button type="submit"
+                                        class="btn btn-primary w-100">
+                                    Buscar
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+
+                    <hr/>
+
+                    <form th:action="@{/consultas/jpql}"
+                          method="POST">
+
+                        <h5>Consulta JPQL</h5>
+
+                        <div class="row">
+
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">
+                                    Precio inferior
+                                </label>
+
+                                <input type="number"
+                                       step="0.01"
+                                       name="precioInf"
+                                       class="form-control"
+                                       th:value="${precioInf}"
+                                       required/>
+                            </div>
+
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">
+                                    Precio superior
+                                </label>
+
+                                <input type="number"
+                                       step="0.01"
+                                       name="precioSup"
+                                       class="form-control"
+                                       th:value="${precioSup}"
+                                       required/>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end mb-3">
+                                <button type="submit"
+                                        class="btn btn-success w-100">
+                                    Buscar
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+
+                    <hr/>
+
+                    <form th:action="@{/consultas/sql}"
+                          method="POST">
+
+                        <h5>Consulta SQL nativa</h5>
+
+                        <div class="row">
+
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">
+                                    Precio inferior
+                                </label>
+
+                                <input type="number"
+                                       step="0.01"
+                                       name="precioInf"
+                                       class="form-control"
+                                       th:value="${precioInf}"
+                                       required/>
+                            </div>
+
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">
+                                    Precio superior
+                                </label>
+
+                                <input type="number"
+                                       step="0.01"
+                                       name="precioSup"
+                                       class="form-control"
+                                       th:value="${precioSup}"
+                                       required/>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end mb-3">
+                                <button type="submit"
+                                        class="btn btn-dark w-100">
+                                    Buscar
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+            <section th:if="${productos != null}">
+
+                <h4 class="mb-3">Resultados de la consulta</h4>
+
+                <div th:if="${#lists.isEmpty(productos)}"
+                     class="alert alert-warning">
+                    No se encontraron productos dentro de ese rango de precios.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(productos)}">
+
+                    <div th:replace="~{consultas/fragmentos :: tarjetas}">
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <footer th:replace="~{general/plantilla :: footer}"/>
+
+    </body>
+</html>
