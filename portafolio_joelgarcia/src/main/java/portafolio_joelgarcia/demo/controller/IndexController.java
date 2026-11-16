@@ -1,3 +1,4 @@
+
 package portafolio_joelgarcia.demo.controller;
 
 import portafolio_joelgarcia.demo.domain.Categoria;
@@ -29,6 +30,11 @@ public class IndexController {
         model.addAttribute("categorias", categorias);
 
         return "index";
+    }
+
+    @GetMapping("/login")
+    public String login() {
+        return "login/login";
     }
 
     @GetMapping("/consultas/{idCategoria}")
