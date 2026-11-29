@@ -1,7 +1,8 @@
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
     <body>
 
@@ -21,11 +22,44 @@
         </head>
 
         <header th:fragment="header" class="p-3 bg-success text-white">
-            <div class="container">
+            <div class="container d-flex justify-content-between align-items-center">
+
                 <h1>
                     <i class="fa-solid fa-gear"></i>
                     [[#{plantilla.suTienda}]]
                 </h1>
+
+                <div>
+
+                    <a sec:authorize="isAnonymous()"
+                       th:href="@{/login}"
+                       class="btn btn-light">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar sesión
+                    </a>
+
+                    <div sec:authorize="isAuthenticated()">
+
+                        <span class="me-3">
+                            <i class="fas fa-user"></i>
+                            <span sec:authentication="name"></span>
+                        </span>
+
+                        <form method="POST"
+                              th:action="@{/logout}"
+                              class="d-inline">
+
+                            <button type="submit" class="btn btn-light">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Cerrar sesión
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
             </div>
         </header>
 

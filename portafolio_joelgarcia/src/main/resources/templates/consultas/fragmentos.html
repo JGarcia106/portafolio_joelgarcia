@@ -81,7 +81,8 @@
                                 </span>
                             </div>
 
-                            <form th:action="@{/carrito/agregar}"
+                            <form sec:authorize="hasRole('USER')"
+                                  th:action="@{/carrito/agregar}"
                                   th:method="POST"
                                   class="d-inline">
 

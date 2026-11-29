@@ -1,3 +1,4 @@
+
 package portafolio_joelgarcia.demo;
 
 import java.util.Locale;
@@ -23,6 +24,7 @@ public class ProjectConfig implements WebMvcConfigurer {
         registry.addViewController("/multimedia").setViewName("multimedia");
         registry.addViewController("/iframes").setViewName("iframes");
         registry.addViewController("/login").setViewName("login");
+        registry.addViewController("/403").setViewName("403");
         registry.addViewController("/registro/nuevo").setViewName("/registro/nuevo");
     }
 

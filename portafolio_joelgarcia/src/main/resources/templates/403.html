@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <div class="container my-5 text-center">
+
+            <div class="card shadow">
+                <div class="card-body">
+
+                    <h1 class="text-danger">
+                        <i class="fas fa-ban"></i>
+                        Acceso denegado
+                    </h1>
+
+                    <h3 class="my-4">
+                        No tienes permisos para acceder a esta página.
+                    </h3>
+
+                    <a th:href="@{/}" class="btn btn-success">
+                        <i class="fas fa-home"></i>
+                        Volver al inicio
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+    </body>
+</html>
