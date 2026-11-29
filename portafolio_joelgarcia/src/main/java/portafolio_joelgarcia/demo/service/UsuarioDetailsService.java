@@ -1,6 +1,9 @@
 
 package portafolio_joelgarcia.demo.service;
 
+import jakarta.servlet.http.HttpSession;
+import java.util.stream.Collectors;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -14,9 +17,14 @@ import portafolio_joelgarcia.demo.repository.UsuarioRepository;
 public class UsuarioDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
+    private final HttpSession session;
 
-    public UsuarioDetailsService(UsuarioRepository usuarioRepository) {
+    public UsuarioDetailsService(
+            UsuarioRepository usuarioRepository,
+            HttpSession session) {
+
         this.usuarioRepository = usuarioRepository;
+        this.session = session;
     }
 
     @Override
@@ -24,20 +32,23 @@ public class UsuarioDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
 
-        Usuario usuario = usuarioRepository.findByUsername(username)
+        Usuario usuario = usuarioRepository.findByUsernameAndActivoTrue(username)
                 .orElseThrow(() -> new UsernameNotFoundException(
                         "No se encontró el usuario: " + username
                 ));
 
-        String[] roles = usuario.getRoles()
-                .stream()
-                .map(rol -> rol.getRol())
-                .toArray(String[]::new);
+        session.removeAttribute("imagenUsuario");
+        session.setAttribute("imagenUsuario", usuario.getRutaImagen());
 
-        return User.withUsername(usuario.getUsername())
-                .password(usuario.getPassword())
-                .roles(roles)
-                .disabled(!usuario.isActivo())
-                .build();
+        var roles = usuario.getRoles()
+                .stream()
+                .map(rol -> new SimpleGrantedAuthority("ROLE_" + rol.getRol()))
+                .collect(Collectors.toSet());
+
+        return new User(
+                usuario.getUsername(),
+                usuario.getPassword(),
+                roles
+        );
     }
 }
