@@ -1,0 +1,40 @@
+
+package portafolio_joelgarcia.demo.service;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+
+import java.io.UnsupportedEncodingException;
+
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CorreoService {
+
+    private final JavaMailSender mailSender;
+
+    public CorreoService(JavaMailSender mailSender) {
+        this.mailSender = mailSender;
+    }
+
+    public void enviarCorreoHtml(
+            String para,
+            String asunto,
+            String contenido)
+            throws MessagingException, UnsupportedEncodingException {
+
+        MimeMessage mensaje = mailSender.createMimeMessage();
+
+        MimeMessageHelper correo =
+                new MimeMessageHelper(mensaje, true, "UTF-8");
+
+        correo.setFrom("vargasvin49@gmail.com", "TechShop");
+        correo.setTo(para);
+        correo.setSubject(asunto);
+        correo.setText(contenido, true);
+
+        mailSender.send(mensaje);
+    }
+}

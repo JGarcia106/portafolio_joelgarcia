@@ -52,6 +52,12 @@
                                 Administrar productos
                             </a>
 
+                            <a sec:authorize="hasRole('ADMIN')"
+                               th:href="@{/usuario/listado}"
+                               class="btn btn-light">
+                                Administrar usuarios
+                            </a>
+
                             <a sec:authorize="hasRole('VENDEDOR')"
                                th:href="@{/producto/listado}"
                                class="btn btn-light">

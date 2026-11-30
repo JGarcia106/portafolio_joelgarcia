@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/plantilla :: head}"/>
+
+    <body>
+
+        <header th:replace="~{general/plantilla :: header}"/>
+
+        <section th:replace="~{usuario/fragmentos :: agregar}"/>
+
+        <section th:replace="~{usuario/fragmentos :: listado}"/>
+
+        <section th:replace="~{usuario/fragmentos :: confirmarEliminar}"/>
+
+        <footer th:replace="~{general/plantilla :: footer}"/>
+
+        <script>
+            const confirmModal = document.getElementById('confirmModal');
+
+            confirmModal.addEventListener('show.bs.modal', event => {
+                const button = event.relatedTarget;
+                const id = button.getAttribute('data-bs-id');
+                const descripcion = button.getAttribute('data-bs-descripcion');
+
+                confirmModal.querySelector('#modalId').value = id;
+                confirmModal.querySelector('#modalDescripcion').textContent = descripcion;
+            });
+        </script>
+
+    </body>
+</html>
