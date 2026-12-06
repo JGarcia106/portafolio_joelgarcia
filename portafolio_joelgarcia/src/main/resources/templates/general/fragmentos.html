@@ -29,6 +29,10 @@
                     [[#{plantilla.suTienda}]]
                 </h1>
 
+                <div id="verCarrito">
+                    <div th:replace="~{carrito/fragmentos :: verCarrito}"></div>
+                </div>
+
                 <div>
 
                     <a sec:authorize="isAnonymous()"

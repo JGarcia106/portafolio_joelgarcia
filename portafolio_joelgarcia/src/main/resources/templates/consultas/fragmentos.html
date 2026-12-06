@@ -4,7 +4,7 @@
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
-    <head th:replace="~{general/plantilla :: head}"/>
+    <head th:replace="~{general/fragmentos :: head}"/>
 
     <body>
 
@@ -93,7 +93,7 @@
                                 <button type="submit"
                                         class="btn btn-sm btn-primary"
                                         th:disabled="${p.existencias == 0}"
-                                        onclick="addCart(this.form)">
+                                        onclick="return addCart(this.form)">
                                     <i class="fas fa-cart-plus"></i>
                                 </button>
                             </form>

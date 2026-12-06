@@ -1,3 +1,4 @@
+
 // Funcion para hacer un preview de una imagen
 function mostrarImagen(input) {
 
@@ -67,3 +68,28 @@ setTimeout(() => {
     });
 
 }, 4000);
+
+
+// Para agregar productos al carrito
+function addCart(formulario) {
+
+    const url = formulario.action;
+    const datos = new FormData(formulario);
+
+    fetch(url, {
+        method: 'POST',
+        body: datos
+    })
+    .then(respuesta => respuesta.text())
+    .then(html => {
+
+        const carrito = document.getElementById('verCarrito');
+
+        if (carrito) {
+            carrito.innerHTML = html;
+        }
+    })
+    .catch(error => console.error('Error al agregar al carrito:', error));
+
+    return false;
+}
