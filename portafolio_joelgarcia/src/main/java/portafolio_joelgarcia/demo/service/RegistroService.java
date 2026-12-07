@@ -1,10 +1,9 @@
-
 package portafolio_joelgarcia.demo.service;
 
 import jakarta.mail.MessagingException;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Random;
+import java.security.SecureRandom;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -13,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.multipart.MultipartFile;
 
 import portafolio_joelgarcia.demo.domain.Usuario;
+import portafolio_joelgarcia.demo.domain.Constante;
 
 @Service
 public class RegistroService {
@@ -20,28 +20,43 @@ public class RegistroService {
     private final CorreoService correoService;
     private final UsuarioService usuarioService;
     private final MessageSource messageSource;
+    private final ConstanteService constanteService;
 
-    @Value("${servidor.http}")
-    private String servidor;
+    @Value("${servidor.http:http://localhost}")
+    private String servidorPredeterminado;
 
     public RegistroService(
             CorreoService correoService,
             UsuarioService usuarioService,
-            MessageSource messageSource) {
+            MessageSource messageSource,
+            ConstanteService constanteService) {
 
         this.correoService = correoService;
         this.usuarioService = usuarioService;
         this.messageSource = messageSource;
+        this.constanteService = constanteService;
+    }
+
+    private String obtenerServidor() {
+
+        return constanteService.findByAtributo("servidor.http")
+                .map(Constante::getValor)
+                .filter(valor -> !valor.isBlank())
+                .orElse(servidorPredeterminado);
     }
 
     public void activar(Model model, String username, String clave) {
 
         Optional<Usuario> usuario =
-                usuarioService.getUsuarioPorUsernameYPassword(username, clave);
+                usuarioService.getUsuarioPorUsernameYPassword(
+                        username, clave);
 
         if (usuario.isPresent()) {
+
             model.addAttribute("usuario", usuario.get());
+
         } else {
+
             model.addAttribute("titulo",
                     messageSource.getMessage(
                             "registro.activar",
@@ -60,6 +75,7 @@ public class RegistroService {
             throws Exception {
 
         usuario.setActivo(true);
+
         usuarioService.save(usuario, imagenFile, true);
     }
 
@@ -87,7 +103,7 @@ public class RegistroService {
                 contenido,
                 usuario.getNombre(),
                 usuario.getApellidos(),
-                servidor,
+                obtenerServidor(),
                 usuario.getUsername(),
                 clave);
 
@@ -116,6 +132,7 @@ public class RegistroService {
                         usuario.getCorreo());
 
         if (resultado.isEmpty()) {
+
             model.addAttribute("titulo",
                     messageSource.getMessage(
                             "registro.recordar.us",
@@ -154,7 +171,7 @@ public class RegistroService {
                 contenido,
                 usuarioEncontrado.getNombre(),
                 usuarioEncontrado.getApellidos(),
-                servidor,
+                obtenerServidor(),
                 usuarioEncontrado.getUsername(),
                 clave);
 
@@ -181,11 +198,14 @@ public class RegistroService {
                 + "abcdefghijklmnopqrstuvwxyz"
                 + "0123456789";
 
-        Random random = new Random();
+        SecureRandom random = new SecureRandom();
+
         StringBuilder clave = new StringBuilder();
 
         for (int i = 0; i < 40; i++) {
+
             int posicion = random.nextInt(caracteres.length());
+
             clave.append(caracteres.charAt(posicion));
         }
 

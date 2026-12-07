@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+    <body>
+
+        <!-- Fragmento 1: Agregar constante -->
+
+        <section th:fragment="agregar" class="py-4 mb-4 bg-light">
+
+            <div class="container">
+
+                <button type="button"
+                        class="btn btn-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#agregarConstante">
+
+                    <i class="fas fa-plus"></i>
+                    [[#{constante.agregar}]]
+
+                </button>
+
+            </div>
+
+            <div id="agregarConstante"
+                 class="modal fade"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header bg-info text-white">
+
+                            <h5 class="modal-title">
+                                [[#{constante.agregar}]]
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal">
+                            </button>
+
+                        </div>
+
+                        <form th:action="@{/constante/guardar}"
+                              th:object="${constante}"
+                              method="post">
+
+                            <div class="modal-body">
+
+                                <div class="mb-3">
+
+                                    <label for="atributo"
+                                           class="form-label">
+
+                                        [[#{constante.atributo}]]
+
+                                    </label>
+
+                                    <input type="text"
+                                           th:field="*{atributo}"
+                                           class="form-control"
+                                           maxlength="25"
+                                           required/>
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label for="valor"
+                                           class="form-label">
+
+                                        [[#{constante.valor}]]
+
+                                    </label>
+
+                                    <input type="text"
+                                           th:field="*{valor}"
+                                           class="form-control"
+                                           maxlength="150"
+                                           required/>
+
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+
+                                    [[#{accion.cerrar}]]
+
+                                </button>
+
+                                <button type="submit"
+                                        class="btn btn-success">
+
+                                    <i class="fas fa-save"></i>
+                                    [[#{accion.guardar}]]
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Fragmento 2: Listado de constantes -->
+
+        <section th:fragment="listado" class="container py-4">
+
+            <div class="row">
+
+                <div class="col-md-9">
+
+                    <div class="card">
+
+                        <div class="card-header">
+
+                            <h4>[[#{constante.listado}]]</h4>
+
+                        </div>
+
+                        <div th:if="${constantes != null and !constantes.empty}"
+                             class="table-responsive">
+
+                            <table class="table table-striped align-middle">
+
+                                <thead class="table-dark">
+
+                                    <tr>
+
+                                        <th>#</th>
+
+                                        <th>
+                                            [[#{constante.atributo}]]
+                                        </th>
+
+                                        <th>
+                                            [[#{constante.valor}]]
+                                        </th>
+
+                                        <th></th>
+                                        <th></th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    <tr th:each="c, contador : ${constantes}">
+
+                                        <td>
+                                            [[${contador.count}]]
+                                        </td>
+
+                                        <td>
+                                            [[${c.atributo}]]
+                                        </td>
+
+                                        <td th:text="${#strings.containsIgnoreCase(c.atributo, 'secret') or #strings.containsIgnoreCase(c.atributo, 'password') or #strings.containsIgnoreCase(c.atributo, 'token') ? '********' : c.valor}">
+                                        </td>
+
+                                        <td>
+
+                                            <button type="button"
+                                                    class="btn btn-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#confirmModal"
+                                                    th:data-bs-id="${c.idConstante}"
+                                                    th:data-bs-descripcion="${c.atributo}">
+
+                                                <i class="fas fa-trash"></i>
+
+                                                [[#{accion.eliminar}]]
+
+                                            </button>
+
+                                        </td>
+
+                                        <td>
+
+                                            <a th:href="@{/constante/modificar/{id}(id=${c.idConstante})}"
+                                               class="btn btn-warning">
+
+                                                <i class="fas fa-pencil"></i>
+
+                                                [[#{accion.actualizar}]]
+
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div th:if="${constantes == null or constantes.empty}"
+                             class="text-center p-3">
+
+                            [[#{lista.vacia}]]
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="card text-center bg-success text-white">
+
+                        <div class="card-body">
+
+                            <h3>[[#{constante.total}]]</h3>
+
+                            <h4 class="fs-2">
+
+                                <i class="fas fa-layer-group"></i>
+
+                                [[${totalConstantes}]]
+
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Fragmento 3: Actualizar constante -->
+
+        <section th:fragment="editar" class="container py-4">
+
+            <div class="card shadow-sm mx-auto"
+                 style="max-width: 800px;">
+
+                <div class="card-header bg-primary text-white">
+
+                    <h4>
+
+                        <i class="fas fa-pencil"></i>
+
+                        [[#{accion.actualizar}]]
+
+                    </h4>
+
+                </div>
+
+                <div class="card-body">
+
+                    <form th:action="@{/constante/guardar}"
+                          th:object="${constante}"
+                          method="post">
+
+                        <input type="hidden"
+                               th:field="*{idConstante}"/>
+
+                        <div class="mb-3">
+
+                            <label for="atributo"
+                                   class="form-label">
+
+                                [[#{constante.atributo}]]
+
+                            </label>
+
+                            <input type="text"
+                                   th:field="*{atributo}"
+                                   class="form-control"
+                                   maxlength="25"
+                                   required/>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="valor"
+                                   class="form-label">
+
+                                [[#{constante.valor}]]
+
+                            </label>
+
+                            <input th:type="${constante.atributo != null and (#strings.containsIgnoreCase(constante.atributo, 'secret') or #strings.containsIgnoreCase(constante.atributo, 'password') or #strings.containsIgnoreCase(constante.atributo, 'token')) ? 'password' : 'text'}"
+                                   th:field="*{valor}"
+                                   class="form-control"
+                                   maxlength="150"
+                                   autocomplete="off"
+                                   required/>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a th:href="@{/constante/listado}"
+                               class="btn btn-primary">
+
+                                <i class="fas fa-reply"></i>
+
+                                [[#{accion.regresar}]]
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="fas fa-save"></i>
+
+                                [[#{accion.guardar}]]
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Fragmento 4: Confirmar eliminacion -->
+
+        <section th:fragment="confirmarEliminar">
+
+            <div class="modal fade"
+                 id="confirmModal"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header bg-danger text-white">
+
+                            <h5 class="modal-title">
+
+                                [[#{accion.confirmar}]]
+
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal">
+                            </button>
+
+                        </div>
+
+                        <form th:action="@{/constante/eliminar}"
+                              method="post">
+
+                            <div class="modal-body">
+
+                                <input type="hidden"
+                                       name="idConstante"
+                                       id="modalId"/>
+
+                                <p>
+
+                                    [[#{accion.confirmar.texto1}]]
+
+                                    <strong id="modalDescripcion"></strong>?
+
+                                </p>
+
+                                <p class="text-danger">
+
+                                    [[#{accion.confirmar.texto2}]]
+
+                                </p>
+
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+
+                                    [[#{accion.cerrar}]]
+
+                                </button>
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+
+                                    <i class="fas fa-trash"></i>
+
+                                    [[#{accion.eliminar}]]
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </body>
+
+</html>

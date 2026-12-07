@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org"
@@ -124,6 +125,58 @@
                                 Administrar usuarios
 
                             </a>
+
+                            <!-- Menu de administracion -->
+
+                            <div sec:authorize="hasRole('ADMIN')"
+                                 class="dropdown">
+
+                                <button class="btn btn-light dropdown-toggle"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+
+                                    <i class="fas fa-cogs"></i>
+
+                                    [[#{plantilla.admin}]]
+
+                                </button>
+
+                                <ul class="dropdown-menu">
+
+                                    <!-- Mantenimiento de constantes -->
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           th:href="@{/constante/listado}">
+
+                                            <i class="fas fa-layer-group me-2"></i>
+
+                                            [[#{plantilla.constantes}]]
+
+                                        </a>
+
+                                    </li>
+
+                                    <!-- Gestion de roles -->
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           th:href="@{/usuario_role/mantenimiento}">
+
+                                            <i class="fas fa-users-cog me-2"></i>
+
+                                            Gestión de roles
+
+                                        </a>
+
+                                    </li>
+
+                                </ul>
+
+                            </div>
 
                             <!-- Menu del vendedor -->
 
