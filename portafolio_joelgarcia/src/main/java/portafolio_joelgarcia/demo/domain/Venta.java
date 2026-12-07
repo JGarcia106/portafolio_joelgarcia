@@ -1,4 +1,3 @@
-
 package portafolio_joelgarcia.demo.domain;
 
 import jakarta.persistence.*;
@@ -23,17 +22,17 @@ public class Venta implements Serializable {
     @Column(name = "id_venta")
     private Integer idVenta;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_factura")
     private Factura factura;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_producto")
     private Producto producto;
 
     private BigDecimal precioHistorico;
 
-    private Integer cantidad;
+    private int cantidad;
 
     @Column(name = "fecha_creacion", updatable = false)
     private LocalDateTime fechaCreacion;

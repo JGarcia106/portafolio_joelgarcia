@@ -1,25 +1,22 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
 
-    <head th:replace="~{general/plantilla :: head}">
-    </head>
+    <head th:replace="~{general/fragmentos :: head}"></head>
 
     <body>
 
-        <header th:replace="~{general/plantilla :: header}">
-        </header>
+        <header th:replace="~{general/fragmentos :: header}"></header>
 
         <!-- Pestañas para filtrar productos por categoría -->
-        <section th:replace="~{consultas/fragmentos :: tabs}">
-        </section>
+        <section th:replace="~{consultas/fragmentos :: tabs}"></section>
 
         <!-- Tarjetas con los productos -->
-        <section th:replace="~{consultas/fragmentos :: tarjetas}">
-        </section>
+        <section th:replace="~{consultas/fragmentos :: tarjetas}"></section>
 
-        <footer th:replace="~{general/plantilla :: footer}">
-        </footer>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
 
     </body>
 </html>

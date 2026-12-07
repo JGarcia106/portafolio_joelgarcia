@@ -1,109 +1,38 @@
-
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
     <head th:fragment="head">
-        <title>TechShop</title>
-        <meta charset="UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
-              rel="stylesheet"/>
+        <th:block th:replace="~{general/fragmentos :: head}">
+        </th:block>
 
-        <link th:href="@{/webjars/font-awesome/css/all.min.css}"
-              rel="stylesheet"/>
-
-        <link th:href="@{/css/estilos.css}"
-              rel="stylesheet"/>
     </head>
 
     <body>
 
-        <header th:fragment="header" class="p-3 bg-success text-white">
-            <div class="container">
+        <th:block th:fragment="header">
 
-                <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <header th:replace="~{general/fragmentos :: header}">
+            </header>
 
-                    <h1>
-                        <i class="fa-solid fa-gear"></i>
-                        [[#{plantilla.suTienda}]]
-                    </h1>
+        </th:block>
 
-                    <div>
+        <th:block th:fragment="mostrarToast">
 
-                        <a sec:authorize="isAnonymous()"
-                           th:href="@{/login}"
-                           class="btn btn-light">
-                            <i class="fas fa-sign-in-alt"></i>
-                            Iniciar sesión
-                        </a>
+            <section th:replace="~{general/fragmentos :: mostrarToast}">
+            </section>
 
-                        <div sec:authorize="isAuthenticated()">
+        </th:block>
 
-                            <span class="me-3">
-                                <i class="fas fa-user"></i>
-                                <span sec:authentication="name"></span>
-                            </span>
+        <th:block th:fragment="footer">
 
-                            <a sec:authorize="hasRole('ADMIN')"
-                               th:href="@{/producto/nuevo}"
-                               class="btn btn-light">
-                                Administrar productos
-                            </a>
+            <footer th:replace="~{general/fragmentos :: footer}">
+            </footer>
 
-                            <a sec:authorize="hasRole('ADMIN')"
-                               th:href="@{/usuario/listado}"
-                               class="btn btn-light">
-                                Administrar usuarios
-                            </a>
-
-                            <a sec:authorize="hasRole('VENDEDOR')"
-                               th:href="@{/producto/listado}"
-                               class="btn btn-light">
-                                Listado de productos
-                            </a>
-
-                            <a sec:authorize="hasRole('USER')"
-                               th:href="@{/}"
-                               class="btn btn-light">
-                                Catálogo
-                            </a>
-
-                            <form method="POST"
-                                  th:action="@{/logout}"
-                                  class="d-inline">
-                                <button type="submit" class="btn btn-light">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    Cerrar sesión
-                                </button>
-                            </form>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-        </header>
-
-        <footer th:fragment="footer"
-                class="p-3 mt-5 bg-info text-white text-center">
-
-            <div class="container">
-                <p>
-                    [[#{plantilla.derechos}]] &copy;
-                </p>
-            </div>
-
-            <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
-            <script th:src="@{/webjars/popper.js/umd/popper.min.js}"></script>
-            <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
-            <script th:src="@{/js/rutinas.js}"></script>
-
-        </footer>
+        </th:block>
 
     </body>
+
 </html>

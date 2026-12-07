@@ -1,371 +1,729 @@
 
-<!-- Fragmento 1: Icono y acceso al carrito -->
-<div th:fragment="verCarrito" th:unless="${#lists.isEmpty(listaItems)}">
-    <form action="/carrito/listado">
-        <button type="submit" class="btn btn-primary">
-            <i class="fas fa-cart-plus"></i>
-            [[#{carrito.verCarrito}]] [[${#numbers.formatCurrency(carritoTotal)}]]
-        </button>
-    </form>
-</div>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
-<!-- Fragmento 2: Listado de productos del carrito -->
-<section th:fragment="listadoCarrito" id="items">
-    <div class="row p-5">
-        <div class="col-md-9">
-            <div class="card">
-                <div class="card-header">
-                    <h4>[[#{carrito.titulo}]]</h4>
-                </div>
+    <body>
 
-                <div th:if="${carritoItems != null and !carritoItems.empty}">
-                    <table class="table table-striped">
-                        <thead class="thead-dark">
-                            <tr>
-                                <th>#</th>
-                                <th>[[#{producto.descripcion}]]</th>
-                                <th>[[#{producto.precio}]]</th>
-                                <th>[[#{carrito.cantidad}]]</th>
-                                <th>[[#{carrito.total}]]</th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </thead>
+        <!-- Fragmento 1: Icono y acceso al carrito -->
 
-                        <tbody>
-                            <tr th:each="item : ${carritoItems}">
-                                <td>[[${item.producto.idProducto}]]</td>
-                                <td>[[${item.producto.descripcion}]]</td>
-                                <td class="text-end">
-                                    [[${#numbers.formatCurrency(item.precioHistorico)}]]
-                                </td>
-                                <td class="text-center">[[${item.cantidad}]]</td>
-                                <td class="text-center">
-                                    [[${#numbers.formatCurrency(item.subTotal)}]]
-                                </td>
+        <div th:fragment="verCarrito">
 
-                                <td>
-                                    <form th:action="@{/carrito/eliminar/}+${item.producto.idProducto}"
-                                          method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="fas fa-trash"></i>
-                                            [[#{accion.eliminar}]]
-                                        </button>
-                                    </form>
-                                </td>
+            <div th:with="items=${listaItems != null ? listaItems : session.carrito}">
 
-                                <td>
-                                    <a th:href="@{/carrito/modificar/}+${item.producto.idProducto}"
-                                       class="btn btn-warning">
-                                        <i class="fas fa-pencil"></i>
-                                        [[#{accion.actualizar}]]
-                                    </a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <a th:if="${items != null and !items.empty}"
+                   th:href="@{/carrito/listado}"
+                   class="btn btn-primary">
 
-                <div class="text-center p-2"
-                     th:if="${carritoItems == null or carritoItems.empty}">
-                    [[#{carrito.no_mostrar}]]
-                </div>
-            </div>
-        </div>
+                    <i class="fas fa-cart-plus"></i>
 
-        <div class="col-md-3">
-            <div class="card text-center bg-primary text-white mb-3">
-                <div class="card-body">
-                    <h3>[[#{carrito.totalCompra}]]</h3>
-                    <h4 class="fs-4">
-                        [[${#numbers.formatCurrency(totalCarrito)}]]
-                    </h4>
-                </div>
-            </div>
+                    [[#{carrito.verCarrito}]]
 
-            <div class="card text-center bg-success text-white mb-3">
-                <div class="card-body">
-                    <a th:href="@{/}" class="btn btn-success">
-                        <i class="fas fa-reply"></i>
-                        [[#{carrito.seguirComprando}]]
-                    </a>
-                </div>
-            </div>
+                    <span th:if="${carritoTotal != null}"
+                          th:text="${#numbers.formatCurrency(carritoTotal)}">
+                    </span>
 
-            <div class="card text-center bg-info text-white mb-3">
-                <div class="card-body">
-                    <a th:href="@{/facturar/carrito}" class="btn btn-info">
-                        <i class="fas fa-forward"></i>
-                        [[#{carrito.facturar}]]
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Fragmento 3: Modificar un producto -->
-<section th:fragment="modificaItem" class="container py-4">
-    <div class="row mb-3">
-        <div class="col-12">
-            <a th:href="@{/carrito/listado}" class="btn btn-primary">
-                <i class="fas fa-reply"></i>
-                [[#{accion.regresar}]]
-            </a>
-        </div>
-    </div>
-
-    <div class="card shadow-lg mx-auto" style="max-width: 800px;">
-        <div class="card-body">
-            <h4 class="card-title mb-4">[[#{accion.actualizar}]]</h4>
-
-            <div class="row align-items-center">
-                <div class="col-md-4 text-center mb-3 mb-md-0">
-                    <figure>
-                        <img th:src="@{${item.producto.rutaImagen}}"
-                             width="150"
-                             alt="Imagen de Producto"
-                             class="rounded shadow-sm"/>
-                    </figure>
-                </div>
-
-                <div class="col-md-8">
-                    <h5 class="font-weight-bold"
-                        th:text="${item.producto.descripcion}">
-                        Nombre Producto
-                    </h5>
-
-                    <p class="text-muted small mb-1"
-                       th:text="${item.producto.detalle}">
-                        Detalle del producto
-                    </p>
-
-                    <p class="text-info mb-3">
-                        [[#{producto.precio}]]:
-                        <span th:text="${#numbers.formatCurrency(item.precioHistorico)}"></span>
-
-                        <span id="precioUnitario"
-                              th:data-precio="${item.precioHistorico}"
-                              style="display: none;"></span>
-                    </p>
-
-                    <form th:action="@{/carrito/actualizar}"
-                          method="post"
-                          th:object="${item}"
-                          class="form-inline mb-4">
-
-                        <input type="hidden"
-                               th:field="*{producto.idProducto}"/>
-
-                        <label class="mr-2">[[#{carrito.cantidad}]]:</label>
-
-                        <div class="input-group input-group-sm mr-4"
-                             style="width: 130px;">
-
-                            <div class="input-group-prepend">
-                                <button type="button"
-                                        class="btn btn-outline-secondary btn-sm"
-                                        onclick="ajustarCantidad(this, -1)">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                            </div>
-
-                            <input type="number"
-                                   th:field="*{cantidad}"
-                                   min="1"
-                                   th:max="${item.producto.existencias}"
-                                   id="cantidadInput"
-                                   class="form-control text-center"
-                                   onchange="calcularSubtotalItem()"/>
-
-                            <button type="button"
-                                    class="btn btn-outline-secondary btn-sm"
-                                    onclick="ajustarCantidad(this, 1)">
-                                <i class="fas fa-plus"></i>
-                            </button>
-                        </div>
-
-                        <button class="btn btn-success btn-sm" type="submit">
-                            <i class="fas fa-save"></i>
-                            [[#{accion.guardar}]]
-                        </button>
-                    </form>
-
-                    <div class="alert alert-light text-right mb-4">
-                        <strong class="h5">
-                            [[#{carrito.total}]]:
-                            <span id="subtotalItemDisplay"
-                                  th:with="subtotal=${item.precioHistorico} * ${item.cantidad}"
-                                  th:text="${#numbers.formatCurrency(subtotal)}"
-                                  class="text-success"></span>
-                        </strong>
-                    </div>
-
-                    <div class="text-right">
-                        <form th:action="@{/carrito/eliminar/}+${item.producto.idProducto}"
-                              method="post"
-                              style="display: inline;">
-
-                            <button type="submit"
-                                    class="btn btn-outline-danger btn-sm"
-                                    onclick="return confirm('¿Está seguro de que desea eliminar este producto del carrito?');">
-                                <i class="fas fa-trash"></i>
-                                [[#{accion.eliminar}]]
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function ajustarCantidad(button, delta) {
-            var input = $(button).closest('.input-group').find('input[type="number"]');
-            var currentValue = parseInt(input.val());
-            var minValue = parseInt(input.attr('min'));
-            var maxValue = parseInt(input.attr('max'));
-            var newValue = currentValue + delta;
-
-            if (newValue >= minValue && newValue <= maxValue) {
-                input.val(newValue);
-                calcularSubtotalItem();
-            } else if (newValue < minValue) {
-                input.val(minValue);
-                calcularSubtotalItem();
-            } else if (newValue > maxValue) {
-                input.val(maxValue);
-                calcularSubtotalItem();
-            }
-
-            $(button).closest('.input-group').find('.fa-minus')
-                .closest('button').prop('disabled', input.val() <= minValue);
-
-            $(button).closest('.input-group').find('.fa-plus')
-                .closest('button').prop('disabled', input.val() >= maxValue);
-        }
-
-        function calcularSubtotalItem() {
-            var cantidadInput = document.getElementById('cantidadInput');
-            var precioUnitarioSpan = document.getElementById('precioUnitario');
-            var subtotalDisplay = document.getElementById('subtotalItemDisplay');
-
-            if (!cantidadInput || !precioUnitarioSpan || !subtotalDisplay) {
-                return;
-            }
-
-            var cantidad = parseInt(cantidadInput.value) || 0;
-            var precioUnitario = parseFloat(precioUnitarioSpan.dataset.precio) || 0;
-            var nuevoSubtotal = cantidad * precioUnitario;
-
-            subtotalDisplay.textContent = formatAsCurrency(nuevoSubtotal);
-        }
-
-        function formatAsCurrency(number) {
-            if (isNaN(number)) {
-                return "$0.00";
-            }
-
-            return new Intl.NumberFormat('es-CR', {
-                style: 'currency',
-                currency: 'CRC'
-            }).format(number);
-        }
-
-        window.onload = calcularSubtotalItem;
-    </script>
-</section>
-
-<!-- Fragmento 4: Detalle de factura -->
-<section th:fragment="detalleFactura" class="container py-5">
-    <div class="card shadow-lg mx-auto" style="max-width: 900px;">
-        <div class="card-header bg-success text-white">
-            <h3 class="mb-0">[[#{factura.confirmacion}]]</h3>
-            <p th:if="${mensaje}" th:text="${mensaje}" class="mb-0"></p>
-        </div>
-
-        <div class="card-body">
-            <div class="row mb-4 border-bottom pb-3">
-                <div class="col-md-6">
-                    <h5>[[#{factura.detalles}]]</h5>
-                    <p>
-                        <strong>[[#{factura.numero}]]:</strong>
-                        <span th:text="${factura.idFactura}"></span>
-                    </p>
-                    <p>
-                        <strong>[[#{factura.fecha}]]:</strong>
-                        <span th:text="${#temporals.format(factura.fecha, 'dd-MM-yyyy hh:mm')}"></span>
-                    </p>
-                    <p>
-                        <strong>[[#{factura.estado}]]:</strong>
-                        <span th:text="${factura.estado.valorBD}"></span>
-                    </p>
-                </div>
-
-                <div class="col-md-6 text-md-right">
-                    <h5>[[#{factura.cliente}]]</h5>
-                    <p>
-                        <strong>[[#{usuario.nombre}]]:</strong>
-                        <span th:text="${factura.usuario.nombre} + ' ' + ${factura.usuario.apellidos}"></span>
-                    </p>
-                    <p>
-                        <strong>[[#{usuario.correo}]]:</strong>
-                        <span th:text="${factura.usuario.correo}"></span>
-                    </p>
-                </div>
-            </div>
-
-            <h5>[[#{factura.productos.adquiridos}]]</h5>
-
-            <div class="table-responsive mb-4">
-                <table class="table table-bordered table-striped">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>[[#{producto.descripcion}]]</th>
-                            <th class="text-center">[[#{carrito.cantidad}]]</th>
-                            <th class="text-right">[[#{producto.precio}]]</th>
-                            <th class="text-right">[[#{carrito.total}]]</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr th:each="venta : ${factura.ventas}">
-                            <td th:text="${venta.producto.descripcion}"></td>
-                            <td class="text-center" th:text="${venta.cantidad}"></td>
-                            <td class="text-end"
-                                th:text="${#numbers.formatCurrency(venta.precioHistorico)}"></td>
-                            <td class="text-end"
-                                th:with="subtotal=${venta.precioHistorico} * ${venta.cantidad}"
-                                th:text="${#numbers.formatCurrency(subtotal)}"></td>
-                        </tr>
-                    </tbody>
-
-                    <tfoot>
-                        <tr>
-                            <td colspan="3" class="text-end">
-                                <strong>[[#{carrito.totalCompra}]]:</strong>
-                            </td>
-                            <td class="text-end text-success">
-                                <strong class="h5"
-                                        th:text="${#numbers.formatCurrency(factura.total)}"></strong>
-                            </td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-
-            <div class="text-center">
-                <a th:href="@{/}" class="btn btn-primary btn-lg d-print-none">
-                    <i class="fas fa-home"></i>
-                    [[#{accion.regresar}]]
                 </a>
 
-                <button onclick="window.print()"
-                        class="btn btn-primary btn-lg d-print-none">
-                    <i class="fas fa-print"></i>
-                    [[#{accion.imprimir}]]
-                </button>
+                <div th:if="${errorMensaje != null}"
+                     class="alert alert-danger mt-2 mb-0"
+                     th:text="${errorMensaje}">
+                </div>
+
             </div>
+
         </div>
-    </div>
-</section>
+
+
+        <!-- Fragmento 2: Listado de productos del carrito -->
+
+        <section th:fragment="listadoCarrito" id="items">
+
+            <div class="container-fluid pt-3">
+
+                <div th:if="${error != null}"
+                     class="alert alert-danger"
+                     th:text="${error}">
+                </div>
+
+                <div th:if="${mensaje != null}"
+                     class="alert alert-success"
+                     th:text="${mensaje}">
+                </div>
+
+            </div>
+
+            <div class="row p-5">
+
+                <div class="col-md-9">
+
+                    <div class="card">
+
+                        <div class="card-header">
+
+                            <h4>[[#{carrito.titulo}]]</h4>
+
+                        </div>
+
+                        <div th:if="${carritoItems != null and !carritoItems.empty}"
+                             class="table-responsive">
+
+                            <table class="table table-striped align-middle">
+
+                                <thead class="table-dark">
+
+                                    <tr>
+                                        <th>#</th>
+                                        <th>[[#{producto.descripcion}]]</th>
+                                        <th>[[#{producto.precio}]]</th>
+                                        <th>[[#{carrito.cantidad}]]</th>
+                                        <th>[[#{carrito.total}]]</th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    <tr th:each="item : ${carritoItems}">
+
+                                        <td>
+                                            [[${item.producto.idProducto}]]
+                                        </td>
+
+                                        <td>
+                                            [[${item.producto.descripcion}]]
+                                        </td>
+
+                                        <td class="text-end">
+
+                                            [[${#numbers.formatCurrency(item.precioHistorico)}]]
+
+                                        </td>
+
+                                        <td class="text-center">
+
+                                            [[${item.cantidad}]]
+
+                                        </td>
+
+                                        <td class="text-end">
+
+                                            [[${#numbers.formatCurrency(item.subTotal)}]]
+
+                                        </td>
+
+                                        <td>
+
+                                            <form th:action="@{/carrito/eliminar/{id}(id=${item.producto.idProducto})}"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <button type="submit"
+                                                        class="btn btn-danger">
+
+                                                    <i class="fas fa-trash"></i>
+
+                                                    [[#{accion.eliminar}]]
+
+                                                </button>
+
+                                            </form>
+
+                                        </td>
+
+                                        <td>
+
+                                            <a th:href="@{/carrito/modificar/{id}(id=${item.producto.idProducto})}"
+                                               class="btn btn-warning">
+
+                                                <i class="fas fa-pencil"></i>
+
+                                                [[#{accion.actualizar}]]
+
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div class="text-center p-2"
+                             th:if="${carritoItems == null or carritoItems.empty}">
+
+                            [[#{carrito.no_mostrar}]]
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <!-- Total de compra -->
+
+                    <div class="card text-center bg-primary text-white mb-3">
+
+                        <div class="card-body">
+
+                            <h3>[[#{carrito.totalCompra}]]</h3>
+
+                            <h4 class="fs-4">
+
+                                [[${#numbers.formatCurrency(totalCarrito)}]]
+
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Seguir comprando -->
+
+                    <div class="card text-center bg-success text-white mb-3">
+
+                        <div class="card-body">
+
+                            <a th:href="@{/}"
+                               class="btn btn-success">
+
+                                <i class="fas fa-reply"></i>
+
+                                [[#{carrito.seguirComprando}]]
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Facturar mediante POST -->
+
+                    <div class="card text-center bg-info text-white mb-3"
+                         th:if="${carritoItems != null and !carritoItems.empty}">
+
+                        <div class="card-body">
+
+                            <form th:action="@{/facturar/carrito}"
+                                  method="post"
+                                  sec:authorize="hasRole('USER')">
+
+                                <button type="submit"
+                                        class="btn btn-info">
+
+                                    <i class="fas fa-forward"></i>
+
+                                    [[#{carrito.facturar}]]
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Fragmento 3: Modificar un producto -->
+
+        <section th:fragment="modificaItem"
+                 class="container py-4">
+
+            <div class="row mb-3">
+
+                <div class="col-12">
+
+                    <a th:href="@{/carrito/listado}"
+                       class="btn btn-primary">
+
+                        <i class="fas fa-reply"></i>
+
+                        [[#{accion.regresar}]]
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow-lg mx-auto"
+                 style="max-width: 800px;">
+
+                <div class="card-body">
+
+                    <h4 class="card-title mb-4">
+
+                        [[#{accion.actualizar}]]
+
+                    </h4>
+
+                    <div class="row align-items-center">
+
+                        <div class="col-md-4 text-center mb-3 mb-md-0">
+
+                            <figure>
+
+                                <img th:src="${item.producto.rutaImagen}"
+                                     width="150"
+                                     alt="Imagen del producto"
+                                     class="rounded shadow-sm img-fluid"/>
+
+                            </figure>
+
+                        </div>
+
+                        <div class="col-md-8">
+
+                            <h5 class="fw-bold"
+                                th:text="${item.producto.descripcion}">
+
+                                Nombre del producto
+
+                            </h5>
+
+                            <p class="text-muted small mb-1"
+                               th:text="${item.producto.detalle}">
+
+                                Detalle del producto
+
+                            </p>
+
+                            <p class="text-info mb-3">
+
+                                [[#{producto.precio}]]:
+
+                                <span th:text="${#numbers.formatCurrency(item.precioHistorico)}">
+                                </span>
+
+                                <span id="precioUnitario"
+                                      th:data-precio="${item.precioHistorico}"
+                                      style="display: none;">
+                                </span>
+
+                            </p>
+
+                            <form th:action="@{/carrito/actualizar}"
+                                  method="post"
+                                  th:object="${item}"
+                                  class="mb-4">
+
+                                <input type="hidden"
+                                       name="producto.idProducto"
+                                       th:value="${item.producto.idProducto}"/>
+
+                                <label for="cantidadInput"
+                                       class="form-label">
+
+                                    [[#{carrito.cantidad}]]:
+
+                                </label>
+
+                                <div class="input-group input-group-sm mb-3"
+                                     style="width: 150px;">
+
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            onclick="ajustarCantidad(-1)">
+
+                                        <i class="fas fa-minus"></i>
+
+                                    </button>
+
+                                    <input type="number"
+                                           name="cantidad"
+                                           id="cantidadInput"
+                                           th:value="${item.cantidad}"
+                                           min="1"
+                                           th:max="${item.producto.existencias}"
+                                           class="form-control text-center"
+                                           oninput="calcularSubtotalItem()"
+                                           required/>
+
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            onclick="ajustarCantidad(1)">
+
+                                        <i class="fas fa-plus"></i>
+
+                                    </button>
+
+                                </div>
+
+                                <button class="btn btn-success btn-sm"
+                                        type="submit">
+
+                                    <i class="fas fa-save"></i>
+
+                                    [[#{accion.guardar}]]
+
+                                </button>
+
+                            </form>
+
+                            <div class="alert alert-light text-end mb-4">
+
+                                <strong class="h5">
+
+                                    [[#{carrito.total}]]:
+
+                                    <span id="subtotalItemDisplay"
+                                          th:text="${#numbers.formatCurrency(item.subTotal)}"
+                                          class="text-success">
+                                    </span>
+
+                                </strong>
+
+                            </div>
+
+                            <div class="text-end">
+
+                                <form th:action="@{/carrito/eliminar/{id}(id=${item.producto.idProducto})}"
+                                      method="post"
+                                      class="d-inline">
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm"
+                                            onclick="return confirm('¿Está seguro de que desea eliminar este producto del carrito?');">
+
+                                        <i class="fas fa-trash"></i>
+
+                                        [[#{accion.eliminar}]]
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <script>
+
+                function ajustarCantidad(delta) {
+
+                    const input =
+                            document.getElementById('cantidadInput');
+
+                    if (!input) {
+                        return;
+                    }
+
+                    const minimo = parseInt(input.min) || 1;
+                    const maximo = parseInt(input.max);
+                    const actual = parseInt(input.value) || minimo;
+
+                    if (maximo < minimo) {
+                        return;
+                    }
+
+                    let nuevaCantidad = actual + delta;
+
+                    nuevaCantidad =
+                            Math.max(minimo, nuevaCantidad);
+
+                    if (!isNaN(maximo)) {
+
+                        nuevaCantidad =
+                                Math.min(maximo, nuevaCantidad);
+                    }
+
+                    input.value = nuevaCantidad;
+
+                    calcularSubtotalItem();
+                }
+
+                function calcularSubtotalItem() {
+
+                    const cantidadInput =
+                            document.getElementById('cantidadInput');
+
+                    const precioUnitarioSpan =
+                            document.getElementById('precioUnitario');
+
+                    const subtotalDisplay =
+                            document.getElementById('subtotalItemDisplay');
+
+                    if (!cantidadInput
+                            || !precioUnitarioSpan
+                            || !subtotalDisplay) {
+
+                        return;
+                    }
+
+                    const cantidad =
+                            parseInt(cantidadInput.value) || 0;
+
+                    const precioUnitario =
+                            parseFloat(precioUnitarioSpan.dataset.precio) || 0;
+
+                    const nuevoSubtotal =
+                            cantidad * precioUnitario;
+
+                    subtotalDisplay.textContent =
+                            formatAsCurrency(nuevoSubtotal);
+                }
+
+                function formatAsCurrency(numero) {
+
+                    if (isNaN(numero)) {
+
+                        numero = 0;
+                    }
+
+                    return new Intl.NumberFormat('es-CR', {
+                        style: 'currency',
+                        currency: 'CRC'
+                    }).format(numero);
+                }
+
+                document.addEventListener(
+                        'DOMContentLoaded',
+                        calcularSubtotalItem
+                );
+
+            </script>
+
+        </section>
+
+
+        <!-- Fragmento 4: Detalle de factura -->
+
+        <section th:fragment="detalleFactura"
+                 class="container py-5">
+
+            <div class="card shadow-lg mx-auto"
+                 style="max-width: 900px;">
+
+                <div class="card-header bg-success text-white">
+
+                    <h3 class="mb-0">
+
+                        [[#{factura.confirmacion}]]
+
+                    </h3>
+
+                    <p th:if="${mensaje != null}"
+                       th:text="${mensaje}"
+                       class="mb-0">
+                    </p>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row mb-4 border-bottom pb-3">
+
+                        <!-- Datos de la factura -->
+
+                        <div class="col-md-6">
+
+                            <h5>[[#{factura.detalles}]]</h5>
+
+                            <p>
+
+                                <strong>
+                                    [[#{factura.numero}]]:
+                                </strong>
+
+                                <span th:text="${factura.idFactura}">
+                                </span>
+
+                            </p>
+
+                            <p>
+
+                                <strong>
+                                    [[#{factura.fecha}]]:
+                                </strong>
+
+                                <span th:text="${#temporals.format(factura.fecha, 'dd-MM-yyyy HH:mm')}">
+                                </span>
+
+                            </p>
+
+                            <p>
+
+                                <strong>
+                                    [[#{factura.estado}]]:
+                                </strong>
+
+                                <span th:text="${factura.estado.valorBD}">
+                                </span>
+
+                            </p>
+
+                        </div>
+
+                        <!-- Datos del cliente -->
+
+                        <div class="col-md-6 text-md-end">
+
+                            <h5>[[#{factura.cliente}]]</h5>
+
+                            <p>
+
+                                <strong>
+                                    [[#{usuario.nombre}]]:
+                                </strong>
+
+                                <span th:text="${factura.usuario.nombre + ' ' + factura.usuario.apellidos}">
+                                </span>
+
+                            </p>
+
+                            <p>
+
+                                <strong>
+                                    [[#{usuario.correo}]]:
+                                </strong>
+
+                                <span th:text="${factura.usuario.correo}">
+                                </span>
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <h5>
+
+                        [[#{factura.productos.adquiridos}]]
+
+                    </h5>
+
+                    <div class="table-responsive mb-4">
+
+                        <table class="table table-bordered table-striped">
+
+                            <thead class="table-light">
+
+                                <tr>
+
+                                    <th>
+                                        [[#{producto.descripcion}]]
+                                    </th>
+
+                                    <th class="text-center">
+                                        [[#{carrito.cantidad}]]
+                                    </th>
+
+                                    <th class="text-end">
+                                        [[#{producto.precio}]]
+                                    </th>
+
+                                    <th class="text-end">
+                                        [[#{carrito.total}]]
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="venta : ${factura.ventas}">
+
+                                    <td th:text="${venta.producto.descripcion}">
+                                    </td>
+
+                                    <td class="text-center"
+                                        th:text="${venta.cantidad}">
+                                    </td>
+
+                                    <td class="text-end"
+                                        th:text="${#numbers.formatCurrency(venta.precioHistorico)}">
+                                    </td>
+
+                                    <td class="text-end"
+                                        th:with="subtotal=${venta.precioHistorico * venta.cantidad}"
+                                        th:text="${#numbers.formatCurrency(subtotal)}">
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                            <tfoot>
+
+                                <tr>
+
+                                    <td colspan="3"
+                                        class="text-end">
+
+                                        <strong>
+
+                                            [[#{carrito.totalCompra}]]:
+
+                                        </strong>
+
+                                    </td>
+
+                                    <td class="text-end text-success">
+
+                                        <strong class="h5"
+                                                th:text="${#numbers.formatCurrency(factura.total)}">
+                                        </strong>
+
+                                    </td>
+
+                                </tr>
+
+                            </tfoot>
+
+                        </table>
+
+                    </div>
+
+                    <div class="text-center">
+
+                        <a th:href="@{/}"
+                           class="btn btn-primary btn-lg d-print-none">
+
+                            <i class="fas fa-home"></i>
+
+                            [[#{accion.regresar}]]
+
+                        </a>
+
+                        <button type="button"
+                                onclick="window.print()"
+                                class="btn btn-primary btn-lg d-print-none">
+
+                            <i class="fas fa-print"></i>
+
+                            [[#{accion.imprimir}]]
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </body>
+
+</html>
